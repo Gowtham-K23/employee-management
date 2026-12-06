@@ -53,6 +53,14 @@ pipeline {
                 bat 'dir target\\*.jar'
             }
         }
+
+        stage('Docker Check') {
+            steps {
+                echo 'Checking Docker availability'
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
     }
 
     post {
