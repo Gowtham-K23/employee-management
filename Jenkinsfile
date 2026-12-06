@@ -83,41 +83,45 @@ pipeline {
             }
         }
 
-        stage('Deploy to Dev') {
-            steps {
-                echo 'Deploying Employee Management System to dev_environment'
 
-                bat '''
-                    echo Deployment Node:
-                    hostname
+stage('Deploy to Dev') {
+    steps {
+        echo 'Deploying Employee Management System to dev_environment'
 
-                    echo Docker Image:
-                    "%DOCKER%" images %IMAGE_NAME%
-                '''
+        bat '''
+            echo Deployment Node:
+            hostname
 
-                withCredentials([
-                    file(
-                        credentialsId: 'db-config-docker',
-                        variable: 'DB_CONFIG_DOCKER'
-                    )
-                ]) {
-                    try {
-                        bat '''
-                            copy /Y "%DB_CONFIG_DOCKER%" env-docker.properties
+            echo Docker Image:
+            "%DOCKER%" images %IMAGE_NAME%
+        '''
 
-                            "%DOCKER%" run --rm ^
-                                --name %CONTAINER_NAME% ^
-                                -v "%WORKSPACE%\\env-docker.properties:/app/env.properties:ro" ^
-                                %IMAGE_NAME%
-                        '''
-                    } finally {
-                        bat 'if exist env-docker.properties del /Q env-docker.properties'
-                    }
+        withCredentials([
+            file(
+                credentialsId: 'db-config-docker',
+                variable: 'DB_CONFIG_DOCKER'
+            )
+        ]) {
+            script {
+                try {
+                    bat '''
+                        copy /Y "%DB_CONFIG_DOCKER%" env-docker.properties
+
+                        "%DOCKER%" run --rm ^
+                            --name %CONTAINER_NAME% ^
+                            -v "%WORKSPACE%\\env-docker.properties:/app/env.properties:ro" ^
+                            %IMAGE_NAME%
+                    '''
+                } finally {
+                    bat 'if exist env-docker.properties del /Q env-docker.properties'
                 }
-
-                echo 'Dev deployment execution completed successfully'
             }
         }
+
+        echo 'Dev deployment execution completed successfully'
+    }
+}
+
     }
 
     post {
