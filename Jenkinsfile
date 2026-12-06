@@ -36,10 +36,12 @@ pipeline {
             steps {
                 echo 'Loading database configuration securely'
 
-                withCredentials([file(
-                    credentialsId: 'db-config',
-                    variable: 'DB_CONFIG'
-                )]) {
+                withCredentials([
+                    file(
+                        credentialsId: 'db-config',
+                        variable: 'DB_CONFIG'
+                    )
+                ]) {
                     bat 'copy /Y "%DB_CONFIG%" env.properties'
                     bat 'mvn -B test'
                 }
@@ -81,25 +83,39 @@ pipeline {
             }
         }
 
-        stage('Docker Run') {
+        stage('Deploy to Dev') {
             steps {
-                echo 'Starting Employee Management Container'
+                echo 'Deploying Employee Management System to dev_environment'
+
+                bat '''
+                    echo Deployment Node:
+                    hostname
+
+                    echo Docker Image:
+                    "%DOCKER%" images %IMAGE_NAME%
+                '''
 
                 withCredentials([
-                    file(credentialsId: 'db-config-docker',
-                         variable: 'DB_CONFIG_DOCKER')
+                    file(
+                        credentialsId: 'db-config-docker',
+                        variable: 'DB_CONFIG_DOCKER'
+                    )
                 ]) {
-                    bat '''
-                        copy /Y "%DB_CONFIG_DOCKER%" env-docker.properties
+                    try {
+                        bat '''
+                            copy /Y "%DB_CONFIG_DOCKER%" env-docker.properties
 
-                        "%DOCKER%" run --rm ^
-                            --name employee-management-container ^
-                            -v "%WORKSPACE%\\env-docker.properties:/app/env.properties:ro" ^
-                            employee-management:1.0
-
-                        del /Q env-docker.properties
-                    '''
+                            "%DOCKER%" run --rm ^
+                                --name %CONTAINER_NAME% ^
+                                -v "%WORKSPACE%\\env-docker.properties:/app/env.properties:ro" ^
+                                %IMAGE_NAME%
+                        '''
+                    } finally {
+                        bat 'if exist env-docker.properties del /Q env-docker.properties'
+                    }
                 }
+
+                echo 'Dev deployment execution completed successfully'
             }
         }
     }
@@ -107,11 +123,15 @@ pipeline {
     post {
 
         always {
-            junit testResults: 'target/surefire-reports/*.xml',
-                  allowEmptyResults: true
+            junit(
+                testResults: 'target/surefire-reports/*.xml',
+                allowEmptyResults: true
+            )
 
-            archiveArtifacts artifacts: 'target/*.jar',
-                             allowEmptyArchive: true
+            archiveArtifacts(
+                artifacts: 'target/*.jar',
+                allowEmptyArchive: true
+            )
         }
 
         success {
