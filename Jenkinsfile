@@ -56,9 +56,9 @@ pipeline {
 
         stage('Docker Check') {
             steps {
-                echo 'Checking Docker availability'
-                bat 'docker --version'
-                bat 'docker info'
+                echo 'Checking Docker CLI availability'
+
+                bat '"C:\\Users\\Gowtham K\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version'
             }
         }
     }
