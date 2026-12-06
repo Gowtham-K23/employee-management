@@ -85,7 +85,21 @@ pipeline {
             steps {
                 echo 'Starting Employee Management Container'
 
-                bat '"%DOCKER%" run --rm --name %CONTAINER_NAME% -v "%WORKSPACE%\\env.properties:/app/env.properties:ro" %IMAGE_NAME%'
+                withCredentials([
+                    file(credentialsId: 'db-config-docker',
+                         variable: 'DB_CONFIG_DOCKER')
+                ]) {
+                    bat '''
+                        copy /Y "%DB_CONFIG_DOCKER%" env-docker.properties
+
+                        "%DOCKER%" run --rm ^
+                            --name employee-management-container ^
+                            -v "%WORKSPACE%\\env-docker.properties:/app/env.properties:ro" ^
+                            employee-management:1.0
+
+                        del /Q env-docker.properties
+                    '''
+                }
             }
         }
     }

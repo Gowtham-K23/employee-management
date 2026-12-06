@@ -1,5 +1,6 @@
 # Database credentials
 env.properties
+env-docker.properties
 
 target/
 !.mvn/wrapper/maven-wrapper.jar
