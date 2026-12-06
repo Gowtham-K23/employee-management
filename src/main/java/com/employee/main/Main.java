@@ -13,6 +13,7 @@ import com.employee.service.ProjectService;
 import com.employee.service.ProjectServiceImpl;
 
 // Main file - Implementing all the packages and files
+// Connecting with jenkins - automatic deployment CI and CD - Docker
 public class Main {
 
     public static void main(String[] args) {
