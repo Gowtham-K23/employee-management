@@ -28,8 +28,15 @@ pipeline {
 
         stage('Test') {
             steps {
-                echo 'Executing JUnit test cases'
-                bat 'mvn -B test'
+                echo 'Loading database configuration securely'
+
+                withCredentials([file(
+                    credentialsId: 'secret env file',
+                    variable: 'DB_CONFIG'
+                )]) {
+                    bat 'copy /Y "%DB_CONFIG%" env.properties'
+                    bat 'mvn -B test'
+                }
             }
         }
 
