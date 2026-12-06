@@ -31,7 +31,7 @@ pipeline {
                 echo 'Loading database configuration securely'
 
                 withCredentials([file(
-                    credentialsId: 'secret env file',
+                    credentialsId: 'db-config',
                     variable: 'DB_CONFIG'
                 )]) {
                     bat 'copy /Y "%DB_CONFIG%" env.properties'
