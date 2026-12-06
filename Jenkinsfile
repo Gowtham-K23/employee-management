@@ -10,6 +10,12 @@ pipeline {
         maven 'Maven3'
     }
 
+    environment {
+        DOCKER = 'C:\\Users\\Gowtham K\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
+        IMAGE_NAME = 'employee-management:1.0'
+        CONTAINER_NAME = 'employee-management-container'
+    }
+
     stages {
 
         stage('Checkout') {
@@ -57,8 +63,29 @@ pipeline {
         stage('Docker Check') {
             steps {
                 echo 'Checking Docker CLI availability'
+                bat '"%DOCKER%" --version'
 
-                bat '"C:\\Users\\Gowtham K\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version'
+                echo 'Checking Docker Engine connectivity'
+                bat '"%DOCKER%" info'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                echo 'Building Employee Management Docker Image'
+
+                bat '"%DOCKER%" build -t %IMAGE_NAME% .'
+
+                echo 'Listing generated Docker image'
+                bat '"%DOCKER%" images'
+            }
+        }
+
+        stage('Docker Run') {
+            steps {
+                echo 'Starting Employee Management Container'
+
+                bat '"%DOCKER%" run --rm --name %CONTAINER_NAME% -v "%WORKSPACE%\\env.properties:/app/env.properties:ro" %IMAGE_NAME%'
             }
         }
     }
